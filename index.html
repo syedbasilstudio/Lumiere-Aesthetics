@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumière Aesthetics · Beverly Hills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { font-family: 'Jost', sans-serif; background: #FAF8F4; color: #3D3D3D; overflow-x: hidden; }
+    ::selection { background: #E8D5A3; color: #3D3D3D; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #F5F0E8; }
+    ::-webkit-scrollbar-thumb { background: #C9A96E; border-radius: 3px; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: 'Jost', sans-serif; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+
+    /* ── VARIABLES ── */
+    :root {
+      --offwhite: #FAF8F4;
+      --cream: #F5F0E8;
+      --slate: #3D3D3D;
+      --slate-l: #6B6B6B;
+      --slate-ll: #9A9A9A;
+      --gold: #C9A96E;
+      --gold-l: #E8D5A3;
+      --gold-d: #A8845A;
+      --white: #FFFFFF;
+      --border: #E8E0D0;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes bounce   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+    @keyframes fadeModal{ from{opacity:0} to{opacity:1} }
+    @keyframes spin     { to{transform:rotate(360deg)} }
+
+    .fade-up { opacity:0; transform:translateY(28px); transition: opacity .9s ease, transform .9s ease; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      position: fixed; top:0; left:0; right:0; z-index:90;
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 28px 48px;
+      transition: padding .5s ease, background .5s ease, border-color .5s ease, backdrop-filter .5s;
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.scrolled {
+      padding: 16px 48px;
+      background: rgba(250,248,244,0.97);
+      backdrop-filter: blur(12px);
+      border-color: var(--border);
+    }
+    .logo-mark { font-family:'Cormorant Garamond',serif; font-size:20px; letter-spacing:6px; color:var(--slate); font-weight:300; text-transform:uppercase; }
+    .logo-sub  { font-size:7px; letter-spacing:5px; color:var(--gold); text-transform:uppercase; margin-top:1px; }
+    .nav-links { display:flex; align-items:center; gap:40px; }
+    .nav-link  { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--slate-ll); background:none; border:none; transition:color .3s; font-weight:400; }
+    .nav-link:hover { color:var(--gold); }
+    .hamburger { display:none; background:none; border:none; padding:4px; color:var(--slate); }
+    .hamburger svg { width:22px; height:22px; stroke:var(--slate); stroke-width:1.5; fill:none; stroke-linecap:round; }
+
+    /* ── BUTTONS ── */
+    .btn-gold {
+      background:transparent; border:1px solid var(--gold); color:var(--gold);
+      padding:13px 32px; font-size:10px; letter-spacing:4px; text-transform:uppercase;
+      transition: background .4s, color .4s;
+    }
+    .btn-gold:hover { background:var(--gold); color:var(--white); }
+    .btn-solid {
+      background:var(--gold); border:1px solid var(--gold); color:var(--white);
+      padding:13px 32px; font-size:10px; letter-spacing:4px; text-transform:uppercase;
+      transition: background .4s, border-color .4s;
+    }
+    .btn-solid:hover { background:var(--gold-d); border-color:var(--gold-d); }
+
+    /* ── MOBILE MENU ── */
+    #mobile-menu {
+      position:fixed; inset:0; z-index:85; background:var(--offwhite);
+      display:none; flex-direction:column; align-items:center; justify-content:center; gap:36px;
+    }
+    #mobile-menu.open { display:flex; }
+    #mobile-menu .nav-link { font-size:14px; letter-spacing:4px; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height:100vh;
+      background: linear-gradient(165deg, #F5F0E8 0%, #FAF8F4 45%, #EDE8DF 100%);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      position:relative; overflow:hidden; padding:120px 24px 80px; text-align:center;
+    }
+    .hero-deco-line { position:absolute; width:1px; height:120px; background:linear-gradient(to bottom, transparent, var(--gold), transparent); opacity:.4; }
+    .hero-deco-circle { position:absolute; border-radius:50%; border:1px solid var(--gold); opacity:.12; }
+    .hero-deco-square { position:absolute; border:1px solid var(--gold); opacity:.15; }
+    .hero-inner { max-width:820px; position:relative; }
+    .hero-eyebrow { font-size:9px; letter-spacing:6px; color:var(--gold); text-transform:uppercase; margin-bottom:32px; opacity:0; animation:fadeUp 1s ease .2s forwards; }
+    .hero-title {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(48px,9vw,96px);
+      font-weight:300; line-height:1.05; color:var(--slate); letter-spacing:-1px;
+      opacity:0; animation:fadeUp 1.1s ease .4s forwards;
+    }
+    .hero-title em { font-style:italic; color:var(--gold-d); }
+    .hero-body { font-size:15px; line-height:1.9; color:var(--slate-l); font-weight:300; max-width:520px; margin:0 auto 52px; letter-spacing:.3px; opacity:0; animation:fadeUp 1.1s ease .7s forwards; }
+    .hero-ctas { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp 1.1s ease .9s forwards; }
+    .hero-stats { display:flex; gap:48px; justify-content:center; margin-top:72px; flex-wrap:wrap; opacity:0; animation:fadeUp 1.1s ease 1.1s forwards; }
+    .stat-num { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300; color:var(--gold); }
+    .stat-label { font-size:10px; letter-spacing:2px; color:var(--slate-ll); text-transform:uppercase; margin-top:4px; }
+    .scroll-hint { position:absolute; bottom:36px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; animation:fadeUp 1s ease 1.4s forwards; }
+    .scroll-hint span { font-size:9px; letter-spacing:3px; color:var(--slate-ll); text-transform:uppercase; }
+    .bounce-arrow { animation:bounce 2s ease infinite; }
+
+    /* ── GOLD DIVIDER ── */
+    .gold-divider { display:flex; align-items:center; gap:12px; margin:20px 0; }
+    .gold-divider.center { justify-content:center; }
+    .gold-divider .line { height:1px; background:var(--gold); opacity:.6; }
+    .gold-divider .dot  { width:4px; height:4px; border-radius:50%; background:var(--gold); opacity:.8; flex-shrink:0; }
+
+    /* ── SECTIONS ── */
+    .section-pad { padding:120px 48px; }
+    .section-inner { max-width:1200px; margin:0 auto; }
+    .section-eyebrow { font-size:9px; letter-spacing:5px; color:var(--gold); text-transform:uppercase; margin-bottom:20px; }
+    .section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(36px,5vw,54px); font-weight:300; color:var(--slate); line-height:1.15; }
+    .section-title em { font-style:italic; }
+    .section-body { font-size:14px; color:var(--slate-l); max-width:460px; margin:0 auto; line-height:1.9; font-weight:300; }
+    .text-center { text-align:center; }
+    .mb-72 { margin-bottom:72px; }
+
+    /* ── SERVICES ── */
+    #services-section { max-width:1200px; margin:0 auto; }
+    .services-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--border); }
+    .service-card { background:var(--white); padding:44px 36px; transition:border .5s, transform .5s, box-shadow .5s; border:1px solid transparent; cursor:default; }
+    .service-card:hover { border-color:var(--gold); transform:translateY(-4px); box-shadow:0 20px 60px rgba(201,169,110,.12); }
+    .service-card:hover .svc-icon { color:var(--gold); }
+    .svc-icon { color:var(--slate-ll); margin-bottom:28px; transition:color .4s; display:block; }
+    .svc-eye  { font-size:8px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:12px; }
+    .svc-title{ font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:400; color:var(--slate); margin-bottom:16px; line-height:1.2; }
+    .svc-desc { font-size:13px; color:var(--slate-l); line-height:1.85; font-weight:300; margin-bottom:28px; }
+    .svc-foot { display:flex; align-items:center; justify-content:space-between; }
+    .svc-price{ font-size:11px; letter-spacing:1px; color:var(--gold); font-family:'Cormorant Garamond',serif; font-weight:500; }
+
+    /* ── RESULTS ── */
+    #results-section { background:var(--cream); }
+    .results-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .ba-card { border-radius:2px; overflow:hidden; border:1px solid var(--border); }
+    .ba-inner { display:grid; grid-template-columns:1fr 1fr; }
+    .ba-panel { display:flex; align-items:flex-end; justify-content:center; padding:16px; position:relative; }
+    .ba-panel-before { background:linear-gradient(135deg,#d4c9b8 0%,#c0b5a4 100%); border-right:1px solid var(--border); }
+    .ba-panel-after  { background:linear-gradient(135deg,#e8dfd0 0%,#d4c4a8 100%); }
+    .ba-label-text   { font-size:10px; letter-spacing:3px; color:var(--slate-l); font-family:'Cormorant Garamond',serif; text-transform:uppercase; }
+    .ba-shimmer { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); opacity:.15; pointer-events:none; }
+    .ba-footer { padding:16px 20px; background:var(--white); border-top:1px solid var(--border); }
+    .ba-footer p { font-size:12px; letter-spacing:2px; color:var(--gold); font-family:'Cormorant Garamond',serif; text-transform:uppercase; }
+    .ba-tall .ba-inner { height:320px; }
+    .ba-short .ba-inner{ height:260px; }
+    .results-note { text-align:center; font-size:11px; color:var(--slate-ll); margin-top:32px; letter-spacing:1px; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+    .testi-card { padding:44px 36px; border:1px solid var(--border); background:var(--white); position:relative; }
+    .testi-card::before { content:''; position:absolute; top:-1px; left:36px; width:40px; height:2px; background:var(--gold); }
+    .stars { display:flex; gap:3px; margin-bottom:24px; }
+    .testi-quote { font-family:'Cormorant Garamond',serif; font-size:17px; line-height:1.75; color:var(--slate); font-style:italic; margin-bottom:28px; }
+    .testi-name { font-size:11px; letter-spacing:2px; color:var(--slate); text-transform:uppercase; }
+    .testi-loc  { font-size:10px; color:var(--gold); letter-spacing:1px; margin-top:4px; }
+
+    /* ── EXCELLENCE ── */
+    #excellence-section { background:var(--slate); }
+    .trust-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:rgba(255,255,255,.08); }
+    .trust-card { padding:52px 40px; background:rgba(255,255,255,.04); transition:background .4s; }
+    .trust-card:hover { background:rgba(201,169,110,.08); }
+    .trust-icon { margin-bottom:28px; }
+    .trust-title { font-family:'Cormorant Garamond',serif; font-size:22px; color:#FAF8F4; font-weight:400; margin-bottom:16px; line-height:1.3; }
+    .trust-desc  { font-size:13px; color:rgba(250,248,244,.55); line-height:1.85; font-weight:300; }
+    .excellence-title { color:#FAF8F4; }
+    .excellence-title em { color:var(--gold-l); }
+    .dark-divider .line { background:var(--gold); }
+    .dark-divider .dot  { background:var(--gold); }
+
+    /* ── CONTACT ── */
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+    .contact-info-row { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .contact-icon-box { width:36px; height:36px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .contact-info-text { font-size:13px; color:var(--slate-l); letter-spacing:.5px; }
+    .contact-form-box { background:var(--white); border:1px solid var(--border); padding:52px 44px; }
+    .form-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; color:var(--slate); margin-bottom:8px; }
+    .form-subtitle { font-size:11px; color:var(--slate-ll); letter-spacing:1px; margin-bottom:40px; }
+    .form-fields { display:flex; flex-direction:column; gap:28px; }
+    .input-field { width:100%; background:transparent; border:none; border-bottom:1px solid var(--border); padding:12px 0; font-size:13px; font-family:'Jost',sans-serif; color:var(--slate); outline:none; transition:border-color .3s; }
+    .input-field:focus { border-bottom-color:var(--gold); }
+    .input-field::placeholder { color:var(--slate-ll); letter-spacing:1px; font-size:11px; }
+    select.input-field { appearance:none; cursor:pointer; font-size:11px; letter-spacing:1px; color:var(--slate-ll); }
+    textarea.input-field { resize:none; }
+    .form-note { font-size:10px; color:var(--slate-ll); text-align:center; letter-spacing:.5px; line-height:1.7; }
+
+    /* ── FOOTER ── */
+    footer { background:var(--cream); border-top:1px solid var(--border); padding:72px 48px 40px; }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:64px; margin-bottom:64px; }
+    .footer-logo { font-family:'Cormorant Garamond',serif; font-size:22px; letter-spacing:6px; color:var(--slate); font-weight:300; text-transform:uppercase; margin-bottom:6px; }
+    .footer-sub  { font-size:8px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:24px; }
+    .footer-body { font-size:13px; color:var(--slate-l); line-height:1.9; font-weight:300; max-width:300px; }
+    .footer-social { display:flex; gap:12px; margin-top:28px; }
+    .social-btn { width:36px; height:36px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--slate-ll); transition:border-color .3s, color .3s; }
+    .social-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .footer-col-title { font-size:9px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:24px; }
+    .footer-link { font-size:12px; color:var(--slate-l); margin-bottom:14px; cursor:pointer; letter-spacing:.5px; transition:color .3s; display:block; }
+    .footer-link:hover { color:var(--gold); }
+    .footer-hour-day { font-size:11px; color:var(--slate); letter-spacing:.5px; }
+    .footer-hour-time{ font-size:11px; color:var(--slate-ll); margin-top:2px; margin-bottom:14px; }
+    .footer-bottom { border-top:1px solid var(--border); padding-top:32px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .footer-copy { font-size:10px; color:var(--slate-ll); letter-spacing:1px; }
+
+    /* ── FLOAT BUTTON ── */
+    #float-btn {
+      position:fixed; bottom:32px; right:32px; z-index:100;
+      background:var(--slate); color:var(--gold-l);
+      border:none; padding:16px 28px;
+      font-size:9px; letter-spacing:4px; text-transform:uppercase;
+      box-shadow:0 8px 32px rgba(61,61,61,.25);
+      transition:background .4s, color .4s, transform .4s, box-shadow .4s;
+    }
+    #float-btn:hover { background:var(--gold); color:var(--white); transform:translateY(-2px); box-shadow:0 12px 40px rgba(201,169,110,.35); }
+
+    /* ── MODAL ── */
+    #modal-overlay {
+      display:none; position:fixed; inset:0; z-index:200;
+      background:rgba(61,61,61,.6); backdrop-filter:blur(8px);
+      align-items:center; justify-content:center; padding:24px;
+      animation:fadeModal .3s ease;
+    }
+    #modal-overlay.open { display:flex; }
+    #modal-box { background:var(--offwhite); width:100%; max-width:520px; padding:52px 48px; position:relative; max-height:90vh; overflow-y:auto; }
+    #modal-close { position:absolute; top:24px; right:24px; background:none; border:none; color:var(--slate-l); line-height:1; }
+    .modal-eye   { font-size:9px; letter-spacing:5px; color:var(--gold); text-transform:uppercase; margin-bottom:16px; }
+    .modal-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300; color:var(--slate); margin-bottom:8px; }
+    #modal-success { text-align:center; padding:40px 0; display:none; }
+    #modal-success.show { display:block; }
+    #modal-form-fields.hidden { display:none; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px) {
+      .services-grid { grid-template-columns:1fr; }
+      .results-grid  { grid-template-columns:1fr; }
+      .trust-grid    { grid-template-columns:1fr; }
+      .testimonials-grid { grid-template-columns:1fr; }
+      .contact-grid  { grid-template-columns:1fr; gap:48px; }
+      .footer-grid   { grid-template-columns:1fr; gap:48px; }
+    }
+    @media(max-width:768px) {
+      .section-pad { padding:80px 24px; }
+      .nav-links { display:none; }
+      .hamburger { display:block; }
+      #navbar { padding:20px 24px; }
+      #navbar.scrolled { padding:16px 24px; }
+      #float-btn { bottom:20px; right:20px; padding:14px 22px; }
+      #modal-box { padding:40px 28px; }
+      .contact-form-box { padding:36px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div>
+    <div class="logo-mark">Lumière</div>
+    <div class="logo-sub">Aesthetics · Beverly Hills</div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="scrollTo('services')">Services</button>
+    <button class="nav-link" onclick="scrollTo('results')">Results</button>
+    <button class="nav-link" onclick="scrollTo('excellence')">Excellence</button>
+    <button class="nav-link" onclick="scrollTo('contact')">Contact</button>
+    <button class="btn-gold" onclick="openModal()">Book Now</button>
+  </div>
+  <button class="hamburger" id="ham-btn" onclick="toggleMenu()" aria-label="Menu">
+    <svg id="ham-icon" viewBox="0 0 24 24"><line x1="3" y1="6"  x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <svg id="close-icon" viewBox="0 0 24 24" style="display:none"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button class="nav-link" onclick="scrollTo('services');toggleMenu()">Services</button>
+  <button class="nav-link" onclick="scrollTo('results');toggleMenu()">Results</button>
+  <button class="nav-link" onclick="scrollTo('excellence');toggleMenu()">Excellence</button>
+  <button class="nav-link" onclick="scrollTo('contact');toggleMenu()">Contact</button>
+  <button class="btn-gold" onclick="openModal();toggleMenu()">Book Consultation</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero">
+  <!-- decorative elements -->
+  <div class="hero-deco-line" style="top:15%;left:5%"></div>
+  <div class="hero-deco-line" style="top:15%;right:5%"></div>
+  <div class="hero-deco-circle" style="bottom:20%;left:8%;width:80px;height:80px"></div>
+  <div class="hero-deco-square" style="top:25%;right:8%;width:48px;height:48px"></div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Beverly Hills &nbsp;·&nbsp; Est. 2019</div>
+
+    <h1 class="hero-title">
+      Where Science<br>
+      <em>Meets</em> Beauty
+    </h1>
+
+    <div class="gold-divider center" style="margin:20px auto;">
+      <div class="line" style="width:48px"></div>
+      <div class="dot"></div>
+      <div class="line" style="width:48px"></div>
+    </div>
+
+    <p class="hero-body">
+      A private sanctuary for those who demand the finest in aesthetic medicine. Board-certified physicians. Uncompromising results. Complete discretion.
+    </p>
+
+    <div class="hero-ctas">
+      <button class="btn-solid" onclick="openModal()">Book Private Consultation</button>
+      <button class="btn-gold"  onclick="scrollTo('services')">Explore Services</button>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">2,400+</div>
+        <div class="stat-label">Treatments Performed</div>
+      </div>
+      <div>
+        <div class="stat-num">99%</div>
+        <div class="stat-label">Patient Satisfaction</div>
+      </div>
+      <div>
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Years Combined Experience</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Discover</span>
+    <svg class="bounce-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════════ -->
+<section class="section-pad" id="services">
+  <div id="services-section" class="section-inner">
+
+    <div class="fade-up text-center mb-72">
+      <div class="section-eyebrow">Our Disciplines</div>
+      <h2 class="section-title">Curated Aesthetic<br><em>Treatments</em></h2>
+      <div class="gold-divider center">
+        <div class="line" style="width:48px"></div><div class="dot"></div><div class="line" style="width:48px"></div>
+      </div>
+      <p class="section-body" style="margin-top:0">
+        Each service is performed by board-certified physicians and carefully tailored to your unique anatomy and aspirations.
+      </p>
+    </div>
+
+    <div class="services-grid">
+
+      <div class="service-card fade-up">
+        <svg class="svc-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/><path d="M5 16l1 2.5L8.5 19l-2.5 1L5 22.5 4 20 1.5 19 4 18z"/><path d="M17 16l1 2.5L20.5 19l-2.5 1L17 22.5 16 20 13.5 19 16 18z"/>
+        </svg>
+        <div class="svc-eye">Precision Artistry</div>
+        <h3 class="svc-title">Injectables &amp; Fillers</h3>
+        <p class="svc-desc">Botox, Dysport, and premium dermal fillers administered with surgical precision. Natural enhancement that honours your unique anatomy.</p>
+        <div class="svc-foot">
+          <span class="svc-price">From $350</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" opacity=".7"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+
+      <div class="service-card fade-up" style="transition-delay:.1s">
+        <svg class="svc-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <div class="svc-eye">Photonic Renewal</div>
+        <h3 class="svc-title">Laser Skin Resurfacing</h3>
+        <p class="svc-desc">Medical-grade fractional CO₂ and IPL therapies. Reveal luminous, youthful skin with zero compromise on safety or results.</p>
+        <div class="svc-foot">
+          <span class="svc-price">From $800</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" opacity=".7"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+
+      <div class="service-card fade-up" style="transition-delay:.2s">
+        <svg class="svc-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22a7 7 0 007-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 007 7z"/>
+        </svg>
+        <div class="svc-eye">Clinical Luxury</div>
+        <h3 class="svc-title">Advanced Medical Facials</h3>
+        <p class="svc-desc">HydraFacial, chemical peels, and bespoke protocols designed by our physicians. Your skin's most transformative hour.</p>
+        <div class="svc-foot">
+          <span class="svc-price">From $250</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" opacity=".7"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+
+      <div class="service-card fade-up" style="transition-delay:.3s">
+        <svg class="svc-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <div class="svc-eye">Sculpted Precision</div>
+        <h3 class="svc-title">Body Contouring</h3>
+        <p class="svc-desc">CoolSculpting Elite and Emsculpt Neo — non-invasive body sculpting technologies delivering measurable, lasting results.</p>
+        <div class="svc-foot">
+          <span class="svc-price">From $600</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" opacity=".7"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     RESULTS / BEFORE-AFTER
+════════════════════════════════════════════ -->
+<section class="section-pad" id="results" id="results-section" style="background:var(--cream)">
+  <div class="section-inner">
+
+    <div class="fade-up text-center mb-72">
+      <div class="section-eyebrow">Patient Transformations</div>
+      <h2 class="section-title">The Art of<br><em>Results</em></h2>
+      <div class="gold-divider center">
+        <div class="line" style="width:48px"></div><div class="dot"></div><div class="line" style="width:48px"></div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+
+      <div class="ba-card ba-tall fade-up">
+        <div class="ba-inner">
+          <div class="ba-panel ba-panel-before"><span class="ba-label-text">Before</span></div>
+          <div class="ba-panel ba-panel-after">
+            <div class="ba-shimmer">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5"><path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/></svg>
+            </div>
+            <span class="ba-label-text">After</span>
+          </div>
+        </div>
+        <div class="ba-footer"><p>Natural Lip Enhancement</p></div>
+      </div>
+
+      <div class="ba-card ba-short fade-up" style="transition-delay:.15s">
+        <div class="ba-inner">
+          <div class="ba-panel ba-panel-before"><span class="ba-label-text">Before</span></div>
+          <div class="ba-panel ba-panel-after">
+            <div class="ba-shimmer">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5"><path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/></svg>
+            </div>
+            <span class="ba-label-text">After</span>
+          </div>
+        </div>
+        <div class="ba-footer"><p>Skin Resurfacing · 3 Sessions</p></div>
+      </div>
+
+      <div class="ba-card ba-tall fade-up" style="transition-delay:.3s">
+        <div class="ba-inner">
+          <div class="ba-panel ba-panel-before"><span class="ba-label-text">Before</span></div>
+          <div class="ba-panel ba-panel-after">
+            <div class="ba-shimmer">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5"><path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/></svg>
+            </div>
+            <span class="ba-label-text">After</span>
+          </div>
+        </div>
+        <div class="ba-footer"><p>Facial Harmonisation</p></div>
+      </div>
+
+    </div>
+    <p class="results-note fade-up">All results are from actual Lumière patients. Individual outcomes may vary.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════ -->
+<section class="section-pad">
+  <div class="section-inner">
+
+    <div class="fade-up text-center mb-72">
+      <div class="section-eyebrow">Patient Voices</div>
+      <h2 class="section-title">Quietly <em>Exceptional</em></h2>
+      <div class="gold-divider center">
+        <div class="line" style="width:48px"></div><div class="dot"></div><div class="line" style="width:48px"></div>
+      </div>
+    </div>
+
+    <div class="testimonials-grid">
+
+      <div class="testi-card fade-up">
+        <div class="stars">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="testi-quote">"Lumière is the only place in LA where I feel completely seen. The discretion and artistry are unmatched."</p>
+        <div class="testi-name">C. Whitmore</div>
+        <div class="testi-loc">Beverly Hills</div>
+      </div>
+
+      <div class="testi-card fade-up" style="transition-delay:.12s">
+        <div class="stars">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="testi-quote">"After visiting clinics across Paris and New York, Lumière remains in a class entirely its own."</p>
+        <div class="testi-name">M. Harrington</div>
+        <div class="testi-loc">Bel Air</div>
+      </div>
+
+      <div class="testi-card fade-up" style="transition-delay:.24s">
+        <div class="stars">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#C9A96E" stroke="#C9A96E" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="testi-quote">"The results are so natural. My friends assume I've simply been well-rested."</p>
+        <div class="testi-name">S. Blackwell</div>
+        <div class="testi-loc">Malibu</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     MEDICAL EXCELLENCE
+════════════════════════════════════════════ -->
+<section class="section-pad" id="excellence" id="excellence-section" style="background:var(--slate)">
+  <div class="section-inner">
+
+    <div class="fade-up text-center mb-72">
+      <div class="section-eyebrow">Our Promise</div>
+      <h2 class="section-title excellence-title">Medical <em>Excellence</em></h2>
+      <div class="gold-divider center dark-divider">
+        <div class="line" style="width:48px"></div><div class="dot"></div><div class="line" style="width:48px"></div>
+      </div>
+    </div>
+
+    <div class="trust-grid">
+
+      <div class="trust-card fade-up">
+        <div class="trust-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 class="trust-title">Board-Certified Physicians</h3>
+        <p class="trust-desc">Every treatment performed or directly supervised by a licensed, board-certified medical doctor. Your safety is never delegated.</p>
+      </div>
+
+      <div class="trust-card fade-up" style="transition-delay:.15s">
+        <div class="trust-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+            <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+          </svg>
+        </div>
+        <h3 class="trust-title">FDA-Cleared Technologies</h3>
+        <p class="trust-desc">We use only gold-standard, FDA-cleared devices and physician-grade injectables. No compromise. No shortcuts.</p>
+      </div>
+
+      <div class="trust-card fade-up" style="transition-delay:.3s">
+        <div class="trust-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+          </svg>
+        </div>
+        <h3 class="trust-title">Pristine Clinical Environment</h3>
+        <p class="trust-desc">Our facility exceeds all California medical spa regulations and is inspected annually by independent clinical auditors.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════════ -->
+<section class="section-pad" id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+
+      <!-- left: info -->
+      <div class="fade-up">
+        <div class="section-eyebrow">Private Consultation</div>
+        <h2 class="section-title">Begin Your<br><em>Journey</em></h2>
+        <div class="gold-divider">
+          <div class="line" style="width:32px"></div><div class="dot"></div><div class="line" style="width:32px"></div>
+        </div>
+        <p style="font-size:13px;color:var(--slate-l);line-height:1.9;font-weight:300;margin-bottom:48px;">
+          Schedule a private consultation with one of our physicians. We'll design a bespoke treatment plan aligned with your goals, timeline, and aesthetic philosophy.
+        </p>
+
+        <div class="contact-info-row">
+          <div class="contact-icon-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.28 12a19.79 19.79 0 0 1-3-8.59A2 2 0 0 1 3.22 1.5h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.16 6.16l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <span class="contact-info-text">+1 (310) 555 — 0194</span>
+        </div>
+
+        <div class="contact-info-row">
+          <div class="contact-icon-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <span class="contact-info-text">concierge@lumiereae.com</span>
+        </div>
+
+        <div class="contact-info-row">
+          <div class="contact-icon-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <span class="contact-info-text">9400 Brighton Way, Beverly Hills, CA 90210</span>
+        </div>
+
+        <div class="contact-info-row">
+          <div class="contact-icon-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <span class="contact-info-text">Mon – Sat · 9:00 AM – 7:00 PM</span>
+        </div>
+      </div>
+
+      <!-- right: form -->
+      <div class="fade-up" style="transition-delay:.2s">
+        <div class="contact-form-box">
+          <h3 class="form-title">Enquire Privately</h3>
+          <p class="form-subtitle">Responses within 2 hours during business hours</p>
+          <div class="form-fields" id="contact-form-fields">
+            <input type="text"  class="input-field" placeholder="Full Name" />
+            <input type="email" class="input-field" placeholder="Email Address" />
+            <input type="tel"   class="input-field" placeholder="Phone Number" />
+            <select class="input-field">
+              <option value="">Interested In...</option>
+              <option>Injectables &amp; Fillers</option>
+              <option>Laser Skin Resurfacing</option>
+              <option>Advanced Medical Facials</option>
+              <option>Body Contouring</option>
+            </select>
+            <textarea class="input-field" rows="4" placeholder="Tell us about your goals..."></textarea>
+            <button class="btn-solid" style="width:100%;margin-top:8px" onclick="submitContactForm()">Send Private Enquiry</button>
+          </div>
+          <div id="contact-success" style="display:none;text-align:center;padding:40px 0">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" style="margin:0 auto 20px"><path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/></svg>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--slate);font-weight:300">Thank you.</p>
+            <p style="font-size:13px;color:var(--slate-l);margin-top:12px;line-height:1.7">Our concierge team will be in touch within 2 hours.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer>
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="footer-grid">
+
+      <div>
+        <div class="footer-logo">Lumière</div>
+        <div class="footer-sub">Aesthetics · Beverly Hills</div>
+        <p class="footer-body">A boutique medical spa where artistry and clinical excellence converge — for those who accept nothing less.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" aria-label="Instagram">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Services</div>
+        <a class="footer-link" href="#">Injectables &amp; Fillers</a>
+        <a class="footer-link" href="#">Laser Skin Resurfacing</a>
+        <a class="footer-link" href="#">Advanced Medical Facials</a>
+        <a class="footer-link" href="#">Body Contouring</a>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Hours</div>
+        <div class="footer-hour-day">Monday – Friday</div>
+        <div class="footer-hour-time">9:00 – 7:00</div>
+        <div class="footer-hour-day">Saturday</div>
+        <div class="footer-hour-time">10:00 – 6:00</div>
+        <div class="footer-hour-day">Sunday</div>
+        <div class="footer-hour-time">By Appointment</div>
+      </div>
+
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Lumière Aesthetics. All rights reserved.</span>
+      <span class="footer-copy">Licensed Medical Spa · State of California</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     FLOATING BUTTON
+════════════════════════════════════════════ -->
+<button id="float-btn" onclick="openModal()">Book Now</button>
+
+<!-- ═══════════════════════════════════════════
+     MODAL
+════════════════════════════════════════════ -->
+<div id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModal()" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="modal-eye">Private Consultation</div>
+    <h2 class="modal-title">Book Your Appointment</h2>
+    <div class="gold-divider">
+      <div class="line" style="width:32px"></div><div class="dot"></div><div class="line" style="width:32px"></div>
+    </div>
+
+    <div id="modal-success">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" stroke-width="1.5" style="margin:0 auto 20px"><path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5z"/></svg>
+      <p style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--slate);font-weight:300">Thank you.</p>
+      <p style="font-size:13px;color:var(--slate-l);margin-top:12px;line-height:1.7">Our concierge team will be in touch within 2 hours.</p>
+    </div>
+
+    <div id="modal-form-fields" class="form-fields">
+      <input type="text"  class="input-field" placeholder="Full Name" />
+      <input type="email" class="input-field" placeholder="Email Address" />
+      <input type="tel"   class="input-field" placeholder="Phone Number" />
+      <select class="input-field">
+        <option value="">Select a Service</option>
+        <option>Injectables &amp; Fillers</option>
+        <option>Laser Skin Resurfacing</option>
+        <option>Advanced Medical Facials</option>
+        <option>Body Contouring</option>
+      </select>
+      <textarea class="input-field" rows="3" placeholder="Any specific concerns or goals..."></textarea>
+      <button class="btn-solid" style="width:100%;margin-top:8px" onclick="submitModal()">Request Consultation</button>
+      <p class="form-note">Your privacy is sacred. All enquiries are strictly confidential.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  /* ── NAV SCROLL ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  /* ── SMOOTH SCROLL ── */
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ── MOBILE MENU ── */
+  const mobileMenu = document.getElementById('mobile-menu');
+  const hamIcon    = document.getElementById('ham-icon');
+  const closeIcon  = document.getElementById('close-icon');
+  function toggleMenu() {
+    const open = mobileMenu.classList.toggle('open');
+    hamIcon.style.display   = open ? 'none'  : 'block';
+    closeIcon.style.display = open ? 'block' : 'none';
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  /* ── MODAL ── */
+  function openModal() {
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('modal-success').classList.remove('show');
+    document.getElementById('modal-form-fields').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+  function submitModal() {
+    document.getElementById('modal-form-fields').classList.add('hidden');
+    document.getElementById('modal-success').classList.add('show');
+    setTimeout(closeModal, 2500);
+  }
+
+  /* ── CONTACT FORM ── */
+  function submitContactForm() {
+    document.getElementById('contact-form-fields').style.display = 'none';
+    document.getElementById('contact-success').style.display = 'block';
+  }
+
+  /* ── SCROLL REVEAL ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
